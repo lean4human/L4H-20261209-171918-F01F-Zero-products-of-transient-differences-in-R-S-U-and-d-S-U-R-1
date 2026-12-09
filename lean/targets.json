@@ -9,5 +9,34 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-171918-F01F-Zero-products-of-transient-differences-in-R-S-U-and-d-S-U-R-1",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "written-result",
+      "reading": {
+        "en": {
+          "statement": "With $S_U$ as in the capped-union monoid (union of supports, levels added and capped at 2) and $R$ a nonzero commutative ring with identity, in the semigroup algebra $R[S_U]$ one has $(X^{(A,1)}-X^{(A,2)})(X^{(B,1)}-X^{(B,2)})=0$ for all finite $A,B\\subseteq U$. Moreover $d(S_U,R)=1$, where $d(S,R)$ is the supremum of lengths $\\ell$ of sequences $(s_1,\\dots,s_\\ell)$ in $S$ such that $\\prod_i(X^{s_i}-c_iX^{e(s_i)})\\ne0$ for all nonzero $c_1,\\dots,c_\\ell\\in R$, and $e(s)$ is the unique idempotent of $\\langle s\\rangle=\\{ns:n\\ge1\\}$.",
+          "title": "Zero products of transient differences in $R[S_U]$, and $d(S_U,R)=1$",
+          "value": "This is the mechanism of the counterexample: differences between level-one elements and their cyclic idempotents multiply to zero, so long sequences cannot be universally nonvanishing.\n\nUses $(A,1)+(B,1)=(A,1)+(B,2)=(A,2)+(B,2)=(A\\cup B,2)$, so the four terms of the product cancel. Together with $e((A,1))=(A,2)$ and the idempotence of levels 0 and 2, this yields $d\\le1$; the length-one sequence $((\\varnothing,1))$ gives $d\\ge1$."
+        },
+        "zh": {
+          "statement": "设 $S_U$ 为封顶并集幺半群(支撑集取并,层级相加并封顶于 2),$R$ 为非零有单位元的交换环。在半群代数 $R[S_U]$ 中,对所有有限 $A,B\\subseteq U$ 有 $(X^{(A,1)}-X^{(A,2)})(X^{(B,1)}-X^{(B,2)})=0$。并且 $d(S_U,R)=1$,其中 $d(S,R)$ 是满足“对所有非零 $c_1,\\dots,c_\\ell\\in R$ 有 $\\prod_i(X^{s_i}-c_iX^{e(s_i)})\\ne0$”的序列 $(s_1,\\dots,s_\\ell)$ 长度 $\\ell$ 的上确界,$e(s)$ 为 $\\langle s\\rangle=\\{ns:n\\ge1\\}$ 的唯一幂等元。",
+          "title": "$R[S_U]$ 中过渡差的零乘积与 $d(S_U,R)=1$",
+          "value": "这是反例的机制:一层元素与其循环幂等元之差相乘为零,因此较长的序列不可能对所有系数都保持乘积非零。\n\n利用 $(A,1)+(B,1)=(A,1)+(B,2)=(A,2)+(B,2)=(A\\cup B,2)$,乘积的四项相互抵消。结合 $e((A,1))=(A,2)$ 以及 0、2 层为幂等元,得 $d\\le1$;长度为一的序列 $((\\varnothing,1))$ 给出 $d\\ge1$。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "locator": "quote_1: bytes 5119..5220 sha256 577c4feafe7551cdd1662e373d8484c8fa5418f7bafeafb2b41fd3d6d2902971",
+        "path": "README.md",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.23884900\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.23884901\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9953, \"sha256\": \"28de06013c852de15802885af7e42d7a3e729b8f7617449758071b262b5a2fb6\", \"url\": \"/api/v1/collected-papers/wang-conjecture326/files/source?version=2\"}, \"work\": \"wang-conjecture326\"}",
+        "revision": "4de999e6cc226955bf918a8b2ceb40325b1f2a7f",
+        "sha256": "b77269b8a75b58c2629a758069f24abcf9b7336282d56acc7faa1cad42397972"
+      },
+      "state": "preparing",
+      "target_digest": "0c7db789078430b278812461c75d663889dca52b2b7c11592ffc3ea75669064e"
+    }
+  }
 }
