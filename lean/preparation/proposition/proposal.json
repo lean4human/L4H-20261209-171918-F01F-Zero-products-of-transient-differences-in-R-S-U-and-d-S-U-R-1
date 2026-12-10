@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "With $S_U$ as in the capped-union monoid (union of supports, levels added and capped at 2) and $R$ a nonzero commutative ring with identity, in the semigroup algebra $R[S_U]$ one has $(X^{(A,1)}-X^{(A,2)})(X^{(B,1)}-X^{(B,2)})=0$ for all finite $A,B\\subseteq U$. Moreover $d(S_U,R)=1$, where $d(S,R)$ is the supremum of lengths $\\ell$ of sequences $(s_1,\\dots,s_\\ell)$ in $S$ such that $\\prod_i(X^{s_i}-c_iX^{e(s_i)})\\ne0$ for all nonzero $c_1,\\dots,c_\\ell\\in R$, and $e(s)$ is the unique idempotent of $\\langle s\\rangle=\\{ns:n\\ge1\\}$.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\n-- Source (note.tex, eq. (model)): $S_U=\\Pf(U)\\times\\{0,1,2\\}$ with\n-- $(A,i)+(B,j)=(A\\cup B,\\min\\{2,i+j\\})$; identity $(\\varnothing,0)$.\n-- An element $(A,k)$ is `⟨A, k⟩` with `A : Finset U` (finite subset of U), `k : Fin 3`.\nstructure WangSU (U : Type) where\n  supp : Finset U\n  lvl : Fin 3\n\ndef WangSU.add {U : Type} [DecidableEq U] (x y : WangSU U) : WangSU U :=\n  ⟨x.supp ∪ y.supp, ⟨min 2 (x.lvl.val + y.lvl.val), by omega⟩⟩\n\ninstance WangSU.instAdd (U : Type) [DecidableEq U] : Add (WangSU U) := ⟨WangSU.add⟩\n\ninstance WangSU.instZero (U : Type) : Zero (WangSU U) := ⟨⟨∅, 0⟩⟩\n\ninstance WangSU.instAddCommMonoid (U : Type) [DecidableEq U] : AddCommMonoid (WangSU U) where\n  nsmul := nsmulRec\n  add_assoc x y z := by\n    show WangSU.add (WangSU.add x y) z = WangSU.add x (WangSU.add y z)\n    simp only [WangSU.add, WangSU.mk.injEq, Finset.union_assoc, true_and]\n    apply Fin.ext\n    simp only\n    omega\n  zero_add x := by\n    show WangSU.add ⟨∅, 0⟩ x = x\n    cases x with\n    | mk A k =>\n      simp only [WangSU.add, WangSU.mk.injEq, Finset.empty_union, true_and]\n      apply Fin.ext\n      have := k.isLt\n      simp only [Fin.val_zero]\n      omega\n  add_zero x := by\n    show WangSU.add x ⟨∅, 0⟩ = x\n    cases x with\n    | mk A k =>\n      simp only [WangSU.add, WangSU.mk.injEq, Finset.union_empty, true_and]\n      apply Fin.ext\n      have := k.isLt\n      simp only [Fin.val_zero]\n      omega\n  add_comm x y := by\n    show WangSU.add x y = WangSU.add y x\n    simp only [WangSU.add, WangSU.mk.injEq, Finset.union_comm, true_and]\n    apply Fin.ext\n    simp only\n    omega\n\n-- Source: \"The cyclic semigroup $\\langle s\\rangle=\\{ns:n\\geq1\\}$ has a unique idempotent $e(s)$.\"\nnoncomputable def wangIdem {S : Type} [AddMonoid S] (s : S) : S :=\n  Classical.epsilon (fun e : S => (∃ n : ℕ, 1 ≤ n ∧ n • s = e) ∧ e + e = e)\n\n-- Source: $F_T(c_1,\\ldots,c_\\ell)=\\prod_{i}(X^{s_i}-c_iX^{e(s_i)})$ in the ordinary semigroup\n-- algebra $R[S]$; a sequence is \"good\" when $F_T(c)\\neq0$ for every choice of nonzero $c_i$.\ndef wangGoodSeq {S : Type} [AddMonoid S] (R : Type) [CommRing R] (T : List S) : Prop :=\n  ∀ c : Fin T.length → R, (∀ i, c i ≠ 0) →\n    (List.ofFn (fun i : Fin T.length =>\n      (AddMonoidAlgebra.single (T.get i) (1 : R) -\n        AddMonoidAlgebra.single (wangIdem (T.get i)) (c i) : AddMonoidAlgebra R S))).prod ≠ 0\n\n-- Source: $d(S,R)$ is the supremum of the lengths of such sequences.\nnoncomputable def wangD (S : Type) [AddMonoid S] (R : Type) [CommRing R] : ℕ∞ :=\n  ⨆ (T : List S) (_ : wangGoodSeq (S := S) R T), (T.length : ℕ∞)\n\n-- Lemma (lem:algebra): in the ordinary semigroup algebra $R[S_U]$ (basis $X^s$,\n-- $X^sX^t=X^{s+t}$, here `AddMonoidAlgebra.single s 1`),\n-- $(X^{(A,1)}-X^{(A,2)})(X^{(B,1)}-X^{(B,2)})=0$, and $d(S_U,R)=1$.\ndef wishpool_target_prop : Prop :=\n  ∀ (U : Type) [DecidableEq U] (R : Type) [CommRing R] [Nontrivial R],\n    (∀ A B : Finset U,\n      ((AddMonoidAlgebra.single (WangSU.mk A 1) (1 : R) -\n          AddMonoidAlgebra.single (WangSU.mk A 2) (1 : R) : AddMonoidAlgebra R (WangSU U)) *\n        (AddMonoidAlgebra.single (WangSU.mk B 1) (1 : R) -\n          AddMonoidAlgebra.single (WangSU.mk B 2) (1 : R)) = 0)) ∧\n    wangD (WangSU U) R = 1\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-4de999e6cc226955bf918a8b2ceb40325b1f2a7f",
+  "reading": {
+    "en": {
+      "contribution": "Uses $(A,1)+(B,1)=(A,1)+(B,2)=(A,2)+(B,2)=(A\\cup B,2)$, so the four terms of the product cancel. Together with $e((A,1))=(A,2)$ and the idempotence of levels 0 and 2, this yields $d\\le1$; the length-one sequence $((\\varnothing,1))$ gives $d\\ge1$.",
+      "credit": "Proved by Haobo Ma and Wenlin Zhang; the definition of $d(S,R)$ is Wang's (arXiv:2509.18724v1, Def. 2.1).",
+      "motivation": "This is the mechanism of the counterexample: differences between level-one elements and their cyclic idempotents multiply to zero, so long sequences cannot be universally nonvanishing.",
+      "statement": "With $S_U$ as in the capped-union monoid (union of supports, levels added and capped at 2) and $R$ a nonzero commutative ring with identity, in the semigroup algebra $R[S_U]$ one has $(X^{(A,1)}-X^{(A,2)})(X^{(B,1)}-X^{(B,2)})=0$ for all finite $A,B\\subseteq U$. Moreover $d(S_U,R)=1$, where $d(S,R)$ is the supremum of lengths $\\ell$ of sequences $(s_1,\\dots,s_\\ell)$ in $S$ such that $\\prod_i(X^{s_i}-c_iX^{e(s_i)})\\ne0$ for all nonzero $c_1,\\dots,c_\\ell\\in R$, and $e(s)$ is the unique idempotent of $\\langle s\\rangle=\\{ns:n\\ge1\\}$.",
+      "title": "Zero products of transient differences in $R[S_U]$, and $d(S_U,R)=1$"
+    },
+    "zh": {
+      "contribution": "利用 $(A,1)+(B,1)=(A,1)+(B,2)=(A,2)+(B,2)=(A\\cup B,2)$,乘积的四项相互抵消。结合 $e((A,1))=(A,2)$ 以及 0、2 层为幂等元,得 $d\\le1$;长度为一的序列 $((\\varnothing,1))$ 给出 $d\\ge1$。",
+      "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;$d(S,R)$ 的定义来自 Wang(arXiv:2509.18724v1,定义 2.1)。",
+      "motivation": "这是反例的机制:一层元素与其循环幂等元之差相乘为零,因此较长的序列不可能对所有系数都保持乘积非零。",
+      "statement": "设 $S_U$ 为封顶并集幺半群(支撑集取并,层级相加并封顶于 2),$R$ 为非零有单位元的交换环。在半群代数 $R[S_U]$ 中,对所有有限 $A,B\\subseteq U$ 有 $(X^{(A,1)}-X^{(A,2)})(X^{(B,1)}-X^{(B,2)})=0$。并且 $d(S_U,R)=1$,其中 $d(S,R)$ 是满足“对所有非零 $c_1,\\dots,c_\\ell\\in R$ 有 $\\prod_i(X^{s_i}-c_iX^{e(s_i)})\\ne0$”的序列 $(s_1,\\dots,s_\\ell)$ 长度 $\\ell$ 的上确界,$e(s)$ 为 $\\langle s\\rangle=\\{ns:n\\ge1\\}$ 的唯一幂等元。",
+      "title": "$R[S_U]$ 中过渡差的零乘积与 $d(S_U,R)=1$"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-171918-F01F-Zero-products-of-transient-differences-in-R-S-U-and-d-S-U-R-1",
+  "review_scope": {
+    "boundary_cases": "$A=B$ and $A=\\varnothing$ or $B=\\varnothing$ are included. The value $d=1$ is attained by the length-one sequence $((\\varnothing,1))$.",
+    "correspondence": {
+      "conclusion": "$(X^{(A,1)}-X^{(A,2)})(X^{(B,1)}-X^{(B,2)})=0$ in $R[S_U]$ for all $A,B$, and $d(S_U,R)=1$.",
+      "correspondence": "The product `(single (mk A 1) 1 - single (mk A 2) 1) * (single (mk B 1) 1 - single (mk B 2) 1) = 0` in `AddMonoidAlgebra R (WangSU U)` is literally the displayed identity for all finite A, B, where the Fin 3 numerals 1, 2 are levels one and two. The second conjunct `wangD (WangSU U) R = 1` uses the same faithful definition of d as c1, under the section's standing hypothesis of a nonzero commutative unitary ring.",
+      "definitions": "$S_U$, the ordinary semigroup algebra $R[S_U]$ with basis $X^s$ and $X^sX^t=X^{s+t}$, and $d(S,R)$ exactly as in c1 (Wang's Definition 2.1 as recalled in the note).",
+      "hypotheses": "$R$ nonzero commutative ring with identity (the standing assumption of the section).",
+      "reviewer": "site-review-n_vTrlsNEsXxWsLxHeY5lHGpyLXbhaGVajDF-FvwgLU",
+      "scope": "Original curated target direct-1e38acef6351e2a299f85cd0 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "With $S_U$ as in the capped-union monoid (union of supports, levels added and capped at 2) and $R$ a nonzero commutative ring with identity, in the semigroup algebra $R[S_U]$ one has $(X^{(A,1)}-X^{(A,2)})(X^{(B,1)}-X^{(B,2)})=0$ for all finite $A,B\\subseteq U$. Moreover $d(S_U,R)=1$, where $d(S,R)$ is the supremum of lengths $\\ell$ of sequences $(s_1,\\dots,s_\\ell)$ in $S$ such that $\\prod_i(X^{s_i}-c_iX^{e(s_i)})\\ne0$ for all nonzero $c_1,\\dots,c_\\ell\\in R$, and $e(s)$ is the unique idempotent of $\\langle s\\rangle=\\{ns:n\\ge1\\}$."
+    },
+    "dependencies": "Computation in $S_U$: $(A,1)+(B,1)=(A,1)+(B,2)=(A,2)+(B,2)=(A\\cup B,2)$; $e((A,1))=(A,2)$, levels 0 and 2 idempotent.",
+    "domains": "$U$ any set; $R$ a nonzero commutative unitary ring; $A,B$ finite subsets of $U$.",
+    "nonvacuity": "Any set $U$ and $R=\\mathbb Q$; the factors $X^{(A,1)}-X^{(A,2)}$ are nonzero since the labels differ.",
+    "preparer": "site-publication-4de999e6cc226955bf918a8b2ceb40325b1f2a7f",
+    "reviewer": "site-review-n_vTrlsNEsXxWsLxHeY5lHGpyLXbhaGVajDF-FvwgLU",
+    "source_sha256": "b77269b8a75b58c2629a758069f24abcf9b7336282d56acc7faa1cad42397972",
+    "target_digest": "0c7db789078430b278812461c75d663889dca52b2b7c11592ffc3ea75669064e"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "quote_1: bytes 5119..5220 sha256 577c4feafe7551cdd1662e373d8484c8fa5418f7bafeafb2b41fd3d6d2902971",
+    "path": "README.md",
+    "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.23884900\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.23884901\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9953, \"sha256\": \"28de06013c852de15802885af7e42d7a3e729b8f7617449758071b262b5a2fb6\", \"url\": \"/api/v1/collected-papers/wang-conjecture326/files/source?version=2\"}, \"work\": \"wang-conjecture326\"}",
+    "revision": "4de999e6cc226955bf918a8b2ceb40325b1f2a7f",
+    "sha256": "b77269b8a75b58c2629a758069f24abcf9b7336282d56acc7faa1cad42397972"
+  },
+  "source_digest": "b77269b8a75b58c2629a758069f24abcf9b7336282d56acc7faa1cad42397972",
+  "sources": {
+    "README.md": {
+      "sha256": "b77269b8a75b58c2629a758069f24abcf9b7336282d56acc7faa1cad42397972"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n-- Source (note.tex, eq. (model)): $S_U=\\Pf(U)\\times\\{0,1,2\\}$ with\n-- $(A,i)+(B,j)=(A\\cup B,\\min\\{2,i+j\\})$; identity $(\\varnothing,0)$.\n-- An element $(A,k)$ is `⟨A, k⟩` with `A : Finset U` (finite subset of U), `k : Fin 3`.\nstructure WangSU (U : Type) where\n  supp : Finset U\n  lvl : Fin 3\n\ndef WangSU.add {U : Type} [DecidableEq U] (x y : WangSU U) : WangSU U :=\n  ⟨x.supp ∪ y.supp, ⟨min 2 (x.lvl.val + y.lvl.val), by omega⟩⟩\n\ninstance WangSU.instAdd (U : Type) [DecidableEq U] : Add (WangSU U) := ⟨WangSU.add⟩\n\ninstance WangSU.instZero (U : Type) : Zero (WangSU U) := ⟨⟨∅, 0⟩⟩\n\ninstance WangSU.instAddCommMonoid (U : Type) [DecidableEq U] : AddCommMonoid (WangSU U) where\n  nsmul := nsmulRec\n  add_assoc x y z := by\n    show WangSU.add (WangSU.add x y) z = WangSU.add x (WangSU.add y z)\n    simp only [WangSU.add, WangSU.mk.injEq, Finset.union_assoc, true_and]\n    apply Fin.ext\n    simp only\n    omega\n  zero_add x := by\n    show WangSU.add ⟨∅, 0⟩ x = x\n    cases x with\n    | mk A k =>\n      simp only [WangSU.add, WangSU.mk.injEq, Finset.empty_union, true_and]\n      apply Fin.ext\n      have := k.isLt\n      simp only [Fin.val_zero]\n      omega\n  add_zero x := by\n    show WangSU.add x ⟨∅, 0⟩ = x\n    cases x with\n    | mk A k =>\n      simp only [WangSU.add, WangSU.mk.injEq, Finset.union_empty, true_and]\n      apply Fin.ext\n      have := k.isLt\n      simp only [Fin.val_zero]\n      omega\n  add_comm x y := by\n    show WangSU.add x y = WangSU.add y x\n    simp only [WangSU.add, WangSU.mk.injEq, Finset.union_comm, true_and]\n    apply Fin.ext\n    simp only\n    omega\n\n-- Source: \"The cyclic semigroup $\\langle s\\rangle=\\{ns:n\\geq1\\}$ has a unique idempotent $e(s)$.\"\nnoncomputable def wangIdem {S : Type} [AddMonoid S] (s : S) : S :=\n  Classical.epsilon (fun e : S => (∃ n : ℕ, 1 ≤ n ∧ n • s = e) ∧ e + e = e)\n\n-- Source: $F_T(c_1,\\ldots,c_\\ell)=\\prod_{i}(X^{s_i}-c_iX^{e(s_i)})$ in the ordinary semigroup\n-- algebra $R[S]$; a sequence is \"good\" when $F_T(c)\\neq0$ for every choice of nonzero $c_i$.\ndef wangGoodSeq {S : Type} [AddMonoid S] (R : Type) [CommRing R] (T : List S) : Prop :=\n  ∀ c : Fin T.length → R, (∀ i, c i ≠ 0) →\n    (List.ofFn (fun i : Fin T.length =>\n      (AddMonoidAlgebra.single (T.get i) (1 : R) -\n        AddMonoidAlgebra.single (wangIdem (T.get i)) (c i) : AddMonoidAlgebra R S))).prod ≠ 0\n\n-- Source: $d(S,R)$ is the supremum of the lengths of such sequences.\nnoncomputable def wangD (S : Type) [AddMonoid S] (R : Type) [CommRing R] : ℕ∞ :=\n  ⨆ (T : List S) (_ : wangGoodSeq (S := S) R T), (T.length : ℕ∞)\n\n-- Lemma (lem:algebra): in the ordinary semigroup algebra $R[S_U]$ (basis $X^s$,\n-- $X^sX^t=X^{s+t}$, here `AddMonoidAlgebra.single s 1`),\n-- $(X^{(A,1)}-X^{(A,2)})(X^{(B,1)}-X^{(B,2)})=0$, and $d(S_U,R)=1$.\ndef wishpool_target_prop : Prop :=\n  ∀ (U : Type) [DecidableEq U] (R : Type) [CommRing R] [Nontrivial R],\n    (∀ A B : Finset U,\n      ((AddMonoidAlgebra.single (WangSU.mk A 1) (1 : R) -\n          AddMonoidAlgebra.single (WangSU.mk A 2) (1 : R) : AddMonoidAlgebra R (WangSU U)) *\n        (AddMonoidAlgebra.single (WangSU.mk B 1) (1 : R) -\n          AddMonoidAlgebra.single (WangSU.mk B 2) (1 : R)) = 0)) ∧\n    wangD (WangSU U) R = 1\n",
+    "state": "preparing",
+    "target_digest": "0c7db789078430b278812461c75d663889dca52b2b7c11592ffc3ea75669064e"
+  },
+  "target_id": "proposition"
+}
