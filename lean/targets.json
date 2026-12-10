@@ -24,6 +24,30 @@
           "value": "这是反例的机制:一层元素与其循环幂等元之差相乘为零,因此较长的序列不可能对所有系数都保持乘积非零。\n\n利用 $(A,1)+(B,1)=(A,1)+(B,2)=(A,2)+(B,2)=(A\\cup B,2)$,乘积的四项相互抵消。结合 $e((A,1))=(A,2)$ 以及 0、2 层为幂等元,得 $d\\le1$;长度为一的序列 $((\\varnothing,1))$ 给出 $d\\ge1$。"
         }
       },
+      "review": {
+        "boundary_cases": "$A=B$ and $A=\\varnothing$ or $B=\\varnothing$ are included. The value $d=1$ is attained by the length-one sequence $((\\varnothing,1))$.",
+        "correspondence": {
+          "conclusion": "$(X^{(A,1)}-X^{(A,2)})(X^{(B,1)}-X^{(B,2)})=0$ in $R[S_U]$ for all $A,B$, and $d(S_U,R)=1$.",
+          "correspondence": "The product `(single (mk A 1) 1 - single (mk A 2) 1) * (single (mk B 1) 1 - single (mk B 2) 1) = 0` in `AddMonoidAlgebra R (WangSU U)` is literally the displayed identity for all finite A, B, where the Fin 3 numerals 1, 2 are levels one and two. The second conjunct `wangD (WangSU U) R = 1` uses the same faithful definition of d as c1, under the section's standing hypothesis of a nonzero commutative unitary ring.",
+          "definitions": "$S_U$, the ordinary semigroup algebra $R[S_U]$ with basis $X^s$ and $X^sX^t=X^{s+t}$, and $d(S,R)$ exactly as in c1 (Wang's Definition 2.1 as recalled in the note).",
+          "hypotheses": "$R$ nonzero commutative ring with identity (the standing assumption of the section).",
+          "reviewer": "site-review-n_vTrlsNEsXxWsLxHeY5lHGpyLXbhaGVajDF-FvwgLU",
+          "scope": "Original curated target direct-1e38acef6351e2a299f85cd0 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+          "source_statement": "With $S_U$ as in the capped-union monoid (union of supports, levels added and capped at 2) and $R$ a nonzero commutative ring with identity, in the semigroup algebra $R[S_U]$ one has $(X^{(A,1)}-X^{(A,2)})(X^{(B,1)}-X^{(B,2)})=0$ for all finite $A,B\\subseteq U$. Moreover $d(S_U,R)=1$, where $d(S,R)$ is the supremum of lengths $\\ell$ of sequences $(s_1,\\dots,s_\\ell)$ in $S$ such that $\\prod_i(X^{s_i}-c_iX^{e(s_i)})\\ne0$ for all nonzero $c_1,\\dots,c_\\ell\\in R$, and $e(s)$ is the unique idempotent of $\\langle s\\rangle=\\{ns:n\\ge1\\}$."
+        },
+        "dependencies": "Computation in $S_U$: $(A,1)+(B,1)=(A,1)+(B,2)=(A,2)+(B,2)=(A\\cup B,2)$; $e((A,1))=(A,2)$, levels 0 and 2 idempotent.",
+        "domains": "$U$ any set; $R$ a nonzero commutative unitary ring; $A,B$ finite subsets of $U$.",
+        "evidence": {
+          "audit_sha256": "2913429df2c9b2dca821a99a70bfe84946bbccef8ec47793bf49fc2a23eadd03",
+          "owner_pull_request": 1,
+          "proposal_sha256": "3c2ab537853ef8a779291ee87cdc05ce4bd2c5d084f67769f458dfb1d47d8500"
+        },
+        "nonvacuity": "Any set $U$ and $R=\\mathbb Q$; the factors $X^{(A,1)}-X^{(A,2)}$ are nonzero since the labels differ.",
+        "preparer": "site-publication-4de999e6cc226955bf918a8b2ceb40325b1f2a7f",
+        "reviewer": "site-review-n_vTrlsNEsXxWsLxHeY5lHGpyLXbhaGVajDF-FvwgLU",
+        "source_sha256": "b77269b8a75b58c2629a758069f24abcf9b7336282d56acc7faa1cad42397972",
+        "target_digest": "0c7db789078430b278812461c75d663889dca52b2b7c11592ffc3ea75669064e"
+      },
       "source": {
         "authors": [
           "Haobo Ma",
@@ -35,7 +59,7 @@
         "revision": "4de999e6cc226955bf918a8b2ceb40325b1f2a7f",
         "sha256": "b77269b8a75b58c2629a758069f24abcf9b7336282d56acc7faa1cad42397972"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "0c7db789078430b278812461c75d663889dca52b2b7c11592ffc3ea75669064e"
     }
   }
